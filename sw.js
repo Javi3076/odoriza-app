@@ -1,5 +1,5 @@
 // Permite abrir la aplicación sin internet y recibir notificaciones
-const C='odoriza-23',F=['./','config.js','manifest.webmanifest','icono-192.png','logo.png'],LB=['lib/pdf.js','lib/word.js','lib/excel.js','lib/qr-lee.js','lib/mapa.js'];
+const C='odoriza-24',F=['./','config.js','manifest.webmanifest','icono-192.png','logo.png'],LB=['lib/pdf.js','lib/word.js','lib/excel.js','lib/qr-lee.js','lib/mapa.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>{caches.open(C).then(c=>Promise.allSettled(LB.map(x=>c.add(x))))}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^odoriza-\d+$/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
